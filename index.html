@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060d15">
+<meta name="description" content="Antester’s portfolio: four projects in an interactive 3D orbit. First-year computer science student, local AI and Python.">
+<title>Antester — Nebula Orbit</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="orbit.js"></script>
+</head>
+<body>
+<a class="skip" href="#index">Skip the 3D gallery</a>
+<header class="top">
+ <a class="brand" href="#work" aria-label="Antester home"><svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2 32 11v12L17 32 2 23V11Z"/><path d="m9 23 8-14 8 14m-13-5h10"/></svg><span>ANTESTER<small>PORTFOLIO</small></span></a>
+ <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact <span aria-hidden="true">↗</span></a></nav>
+ <a class="index-link mono" href="#index">PROJECT INDEX <span aria-hidden="true">⊞</span></a>
+</header>
+<main>
+<section class="gallery" id="work" aria-labelledby="work-title">
+ <div class="stage" id="stage">
+  <div class="planet" aria-hidden="true"></div>
+  <canvas id="spine" aria-hidden="true"></canvas>
+  <canvas id="near-dust" aria-hidden="true"></canvas>
+  <div class="view-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="visual" aria-hidden="true">
+   <div class="slide" style="--tint:#ccff75"><img width="1000" height="680" src="assets/local-ai.svg" alt=""><span>01 <i>/</i> LOCAL AI</span><strong>Local AI <br>Lab</strong></div>
+   <div class="slide" style="--tint:#acbbff"><img width="1000" height="680" src="assets/waveform.svg" alt=""><span>02 <i>/</i> PYTHON</span><strong>Waveform <br>Lab</strong></div>
+   <div class="slide" style="--tint:#fbb3e1"><img width="1000" height="680" src="assets/quiz.svg" alt=""><span>03 <i>/</i> STUDY TOOL</span><strong>Quiz My <br>Notes</strong></div>
+   <div class="slide" style="--tint:#ffd18a"><img width="1000" height="680" src="assets/sih.svg" alt=""><span>04 <i>/</i> HACKATHON</span><strong>SIH Farming <br>Project</strong></div>
+  </div>
+  <div class="atmosphere" aria-hidden="true"></div>
+  <div class="intro">
+   <p class="mono kicker"><i></i> FIRST-YEAR CS STUDENT</p>
+   <h1 id="work-title">Antester<span>.</span></h1>
+   <p class="tagline">Learning by building.</p>
+   <button id="start-orbit" type="button" class="open start-orbit">Enter the orbit <span aria-hidden="true">↓</span></button>
+  </div>
+  <div class="coordinates mono" aria-hidden="true"><span>NEBULA ORBIT / 2026</span><span class="depth">DEPTH <b id="depth">000</b></span></div>
+  <div class="current" id="current" hidden>
+   <p class="mono" id="category">01 / LOCAL AI</p>
+   <h2 id="active-title">Local AI Lab</h2>
+   <button class="open" id="open-case" type="button">Open project <span aria-hidden="true">↗</span></button>
+  </div>
+  <div class="rail" id="rail" role="group" aria-label="Jump to a project">
+   <button type="button" data-index="0" aria-label="Local AI Lab" aria-current="true"><b>01</b><i></i></button>
+   <button type="button" data-index="1" aria-label="Waveform Lab"><b>02</b><i></i></button>
+   <button type="button" data-index="2" aria-label="Quiz My Notes"><b>03</b><i></i></button>
+   <button type="button" data-index="3" aria-label="SIH Farming Project"><b>04</b><i></i></button>
+  </div>
+  <div class="stage-bottom mono">
+   <div class="hint"><span aria-hidden="true">⇣</span> <span id="hint">SCROLL TO ORBIT</span></div>
+   <div class="progress" aria-hidden="true"><span id="current-number">00</span><i><b></b></i><span>04</span></div>
+   <div class="arrows"><button type="button" id="previous" aria-label="Previous project">↑</button><button type="button" id="next" aria-label="Next project">↓</button></div>
+  </div>
+ </div>
+</section>
+<section class="index wrap" id="index" aria-labelledby="index-title">
+ <p class="mono section-num">01 / PROJECT INDEX</p><h2 id="index-title">All work<span>.</span></h2>
+ <div class="entries">
+ <article class="entry" data-tint="#ccff75"><details><summary><span class="mono">01</span><h3>Local AI Lab</h3><span class="status mono">TESTED</span><i aria-hidden="true">+</i></summary><p class="entry-summary">Running and comparing models locally on my own laptop, where speed and memory limits are part of the experiment.</p><div class="entry-notes"><section><h4>What I do</h4><p>I run publicly available models through Ollama and benchmark them for fun. My laptop has an RTX 3050 with 4 GB of VRAM and 16 GB of system RAM, so the model has to fit the machine, not the other way around.</p></section><section><h4>What I tested</h4><p>I got Qwen 3.5 2B and Qwen 2.5 Coder 3B running locally. Ollama can report whether a model is using the GPU, the CPU, or both. That helps explain why two models can feel different even when both run on the same laptop.</p></section><section><h4>How I’d compare them</h4><p>Give both models the same task. Check the answer for correctness, note how the model is split between CPU and GPU, and time how long it takes to begin answering. That separates “it runs” from “it runs well enough to use.”</p></section></div></details></article>
+ <article class="entry" data-tint="#acbbff"><details><summary><span class="mono">02</span><h3>Waveform Lab</h3><span class="status mono">TESTED</span><i aria-hidden="true">+</i></summary><p class="entry-summary">A Python visualizer for plotting signals and checking whether the calculated RMS agrees with the result on paper.</p><div class="entry-notes"><section><h4>What I built</h4><p>The visualizer plots sine, sawtooth, and half-wave signals. Seeing the shape alongside a numerical result makes it easier to spot when the calculation and the signal don’t agree.</p></section><section><h4>What RMS measures</h4><p>Root mean square squares the signal values, averages them over a full cycle, then takes the square root. That makes it useful for comparing alternating signals whose signed averages can be misleading.</p></section><section><h4>A worked example</h4><p>A half-wave rectified sine with a 10 A peak has an RMS current of 5 A over the full cycle. The zero half of the cycle still counts in the average. That’s a handy hand-calculation check for the visualizer.</p></section></div></details></article>
+ <article class="entry" data-tint="#fbb3e1"><details><summary><span class="mono">03</span><h3>Quiz My Notes</h3><span class="status mono">TESTED</span><i aria-hidden="true">+</i></summary><p class="entry-summary">A study tool that turns my own notes into questions and shows where the answers came from.</p><div class="entry-notes"><section><h4>How it works</h4><p>The tool finds a passage in a local folder of notes, uses it to ask a question, and reveals the answer with a pointer back to the source passage.</p></section><section><h4>Why show the source?</h4><p>A quiz can tell you whether you remembered an answer, but it’s more useful if you can go back and read what you missed. The source pointer gives you somewhere specific to look rather than making you search the whole folder again.</p></section><section><h4>When I’d use it</h4><p>For midsems and endsems, try answering from memory first, then compare your response with the original passage. The point is to practice recalling the material, not just reread it.</p></section></div></details></article>
+ <article class="entry" data-tint="#ffd18a"><details><summary><span class="mono">04</span><h3>SIH Farming Project</h3><span class="status mono">SHORTLISTED</span><i aria-hidden="true">+</i></summary><p class="entry-summary">A farmer-focused Smart India Hackathon project that got me shortlisted.</p><div class="entry-notes"><section><h4>The brief</h4><p>I wanted to make things more convenient for farmers. The focus was on the people using the project and the everyday friction it was meant to address.</p></section><section><h4>The outcome</h4><p>This was the most notable of the projects I built for hackathons, and I was shortlisted for it through Smart India Hackathon.</p></section><section><h4>What’s shown here</h4><p>The illustration sets the agricultural context. It isn’t a screenshot or a claim about the prototype’s features.</p></section></div></details></article>
+ </div>
+</section>
+<section class="about" id="about" aria-labelledby="about-title"><div class="wrap two">
+ <div><p class="mono section-num">02 / ABOUT ME</p><h2 id="about-title">Curiosity<br>comes first<span>.</span></h2></div>
+ <div class="bio"><p>I’m Antester, a first-year computer science student who likes figuring out how things work. Right now I’m learning Python, trying out local AI models, and getting to grips with how AI is changing software engineering. I’m also just trying to live my best life.</p>
+ <div class="stats"><div><strong>~150<small> HRS</small></strong><span>Kotlin</span></div><div><strong>~100<small> HRS</small></strong><span>Next.js + React.js combined</span></div></div>
+ <ul class="tags"><li>Next.js</li><li>React.js</li><li>Kotlin</li><li>Java</li><li>Python · learning</li></ul></div>
+</div></section>
+</main>
+<footer id="contact"><div class="wrap">
+ <p class="mono section-num">03 / CONTACT</p><h2>Say hello<span>.</span></h2>
+ <div class="links"><a class="open" href="mailto:Antester13@gmail.com">Antester13@gmail.com <span aria-hidden="true">↗</span></a><div class="copy-wrap"><span>Discord: <b id="discord">Antester.</b></span> <button id="copy" type="button" hidden>Copy</button><span class="sr" id="copy-state" role="status"></span></div></div>
+ <div class="end mono"><span>ANTESTER / PERSONAL PORTFOLIO</span><a href="#work">BACK TO WORK ↑</a></div>
+</div></footer>
+<dialog id="project" class="case-room" aria-labelledby="dialog-title">
+ <div class="case-space">
+  <div class="case-atmosphere" aria-hidden="true"></div>
+  <header class="case-bar"><span class="mono" id="case-count">ANTESTER / 01</span><button class="close" aria-label="Close project" autofocus type="button"><span>Back to orbit</span> <b aria-hidden="true">×</b></button></header>
+  <div class="case-lead">
+   <figure class="case-art" id="case-art"><img id="detail-image" alt="" width="1000" height="680" src="assets/local-ai.svg"><figcaption class="mono">PROJECT ILLUSTRATION</figcaption></figure>
+   <div class="case-title"><p class="mono" id="detail-category"></p><h2 id="dialog-title"></h2><p id="detail-text"></p><button id="read-case" class="open" type="button">Read the case study <span aria-hidden="true">↓</span></button></div>
+  </div>
+  <div class="case-body" id="case-body" tabindex="-1"><p class="mono section-num">PROJECT NOTES</p><div class="case-sections"></div><p class="case-stack mono" id="case-stack"></p></div>
+ </div>
+</dialog>
+</body>
+</html>
