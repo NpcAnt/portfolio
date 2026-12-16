@@ -166,3 +166,8 @@ html:has(.stage:is([data-quality="light"],[data-quality="minimum"])){scroll-beha
 @media(max-width:360px){
  .top nav a{padding-inline:6px}
 }
+
+/* Manual particle quality is a local preference; Auto remains the default. */
+.stage-status{justify-self:center;display:grid;justify-items:center;gap:6px}
+#graphics{appearance:auto;max-width:100%;touch-action:manipulation;color:#e5edff;background:#11122a;border:1px solid #a9a2d476;border-radius:5px;padding:4px 3px;font:11px/1.2 var(--mono);cursor:pointer}
+@media(max-width:600px){#graphics{min-height:30px;font-size:10px}.stage-status{gap:4px}}

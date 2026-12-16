@@ -6,7 +6,14 @@ const stage = $("#stage"), gallery = $("#work"), field = $("#spine"), current = 
 const ctx = field.getContext("2d");
 const planet=$(".planet"), intro=$(".intro"), meter=$(".progress b");
 const coarse=matchMedia("(pointer: coarse)");
-const weakHardware=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
+const graphics=$("#graphics"), automaticOption=$("#graphics-auto");
+const graphicsKey="antester-graphics";
+let graphicsMode="auto";
+try{
+ const saved=localStorage.getItem(graphicsKey);
+ if(saved==="full"||saved==="light")graphicsMode=saved;
+}catch{}
+graphics.value=graphicsMode;
 const modes=[
  {dpr:1.5,dust:1,dots:1,stars:1,rim:1,wall:1,near:true},
  {dpr:1,dust:5,dots:3,stars:4,rim:2,wall:2,near:false},
@@ -19,13 +26,16 @@ const qualityNames=["full","light","minimum"];
 // to avoid repeated canvas reallocations on devices on the borderline.
 function qualityController(initial){
  let level=initial, triedFull=initial===0, missed=0, heavy=0, smoothPaints=0;
+ // Let desktop compositor/main-thread startup settle before taking away detail.
+ const desktopStart=initial===0;
+ const missLimit=desktopStart?12:7, drawLimit=desktopStart?9:5;
  function reset(){missed=heavy=smoothPaints=0;}
  return {
    settle(){missed=heavy=0;},
    sample(frameMs,drawMs,cameraMoving){
-     if(frameMs!==null)missed=frameMs>23?missed+1:Math.max(0,missed-.65);
-     if(drawMs!==null)heavy=drawMs>12?heavy+1:Math.max(0,heavy-1);
-     if(level<2&&(missed>=7||heavy>=5)){
+     if(frameMs!==null)missed=frameMs>(desktopStart?27:23)?missed+1:Math.max(0,missed-.8);
+     if(drawMs!==null)heavy=drawMs>(desktopStart?16:12)?heavy+1:Math.max(0,heavy-1);
+     if(level<2&&(missed>=missLimit||heavy>=drawLimit)){
        ++level;reset();return level;
      }
      if(level===1&&!triedFull&&cameraMoving){
@@ -429,15 +439,32 @@ function sizeCanvases(){
   near.width=mode.near?cw:1;near.height=mode.near?ch:1;
   if(nearCtx&&mode.near)nearCtx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
 }
+function initialQuality(){return mobile||coarse.matches?1:0;}
+function setQuality(next){
+ const changed=next!==tier;
+ tier=next;stage.dataset.quality=qualityNames[tier];stage.dataset.graphics=graphicsMode;
+ automaticOption.textContent="Auto: "+["Full","Light","Lite"][tier];
+ if(changed&&W&&H&&pixelRatio)sizeCanvases();
+}
+function setGraphicsMode(){
+ graphicsMode=graphics.value;
+ try{localStorage.setItem(graphicsKey,graphicsMode);}catch{}
+ const budget=initialQuality();
+ quality=qualityController(budget);
+ setQuality(graphicsMode==="full"?0:graphicsMode==="light"?1:budget);
+ lastPaint=-Infinity;last=0;render();sync();
+}
+graphics.addEventListener("change",setGraphicsMode);
 function measure(){
   const width=stage.clientWidth,height=stage.clientHeight;if(!width||!height)return;
   const initial=!W;
   const resized=W!==width||H!==height;
   W=width;H=height;mobile=W<=600;
   if(initial){
-    tier=weakHardware||mobile||coarse.matches?1:0;
-    quality=qualityController(tier);
-    stage.dataset.quality=qualityNames[tier];
+    const budget=initialQuality();
+    quality=qualityController(budget);
+    setQuality(graphicsMode==="full"?0:graphicsMode==="light"?1:budget);
+    graphics.hidden=false;
   }
   centerX=W*(mobile?.474:.477);centerY=H*(mobile?.475:.455);
   focal=Math.min(W*(mobile?1.08:.59),H*.96);
@@ -467,10 +494,9 @@ function tick(now){
   const drawMs=paint?performance.now()-start:null;
   if(paint)lastPaint=now;
   if(moving){
-    const nextTier=quality.sample(frameMs,drawMs,cameraMoving);
+    const nextTier=graphicsMode==="auto"?quality.sample(frameMs,drawMs,cameraMoving):tier;
     if(nextTier!==tier){
-      tier=nextTier;stage.dataset.quality=qualityNames[tier];
-      sizeCanvases();render();lastPaint=now;
+      setQuality(nextTier);render();lastPaint=now;
       // A canvas resize is a one-off cost, not a sustained missed frame.
       last=0;
     }
@@ -566,11 +592,11 @@ dialog.addEventListener("close",()=>{
 previous.addEventListener("click",()=>adjacent(-1));next.addEventListener("click",()=>adjacent(1));
 tabs.forEach((tab,j)=>tab.addEventListener("click",()=>go(j)));
 stage.addEventListener("keydown",e=>{
- if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest("select"))return;
  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();adjacent(e.key==="ArrowLeft"?-1:1);}
 });
 stage.addEventListener("pointerdown",e=>{
- if(e.button!==0||e.target.closest("button,a"))return;
+ if(e.button!==0||e.target.closest("button,a,select,label"))return;
  startTouch=[e.clientX,e.clientY];
  if(e.pointerType==="mouse")stage.setPointerCapture(e.pointerId);
 });
@@ -581,7 +607,7 @@ stage.addEventListener("pointerup",e=>{
  if(Math.abs(dx)>34&&Math.abs(dx)>Math.abs(dy)*1.4){adjacent(dx<0?1:-1);return;}
  if(selection<introPhase+1)return;
  const box=slides[selection].getBoundingClientRect();
- if(Math.abs(dx)<10&&Math.abs(dy)<10&&e.clientX>box.left&&e.clientX<box.right&&e.clientY>box.top&&e.clientY<box.bottom&&!e.target.closest("button,a"))showProject();
+ if(Math.abs(dx)<10&&Math.abs(dy)<10&&e.clientX>box.left&&e.clientX<box.right&&e.clientY>box.top&&e.clientY<box.bottom&&!e.target.closest("button,a,select,label"))showProject();
 });
 stage.addEventListener("pointercancel",()=>{startTouch=null;});
 stage.addEventListener("pointermove",e=>{
