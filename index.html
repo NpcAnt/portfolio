@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#060d15">
 <meta name="description" content="Antester’s portfolio: four projects in an interactive 3D orbit. First-year computer science student, local AI and Python.">
 <title>Antester — Nebula Orbit</title>
-<link rel="stylesheet" href="style.css?v=nebula-adaptive-1">
-<script defer src="orbit.js?v=nebula-adaptive-1"></script>
+<link rel="stylesheet" href="style.css?v=nebula-graphics-1">
+<script defer src="orbit.js?v=nebula-graphics-1"></script>
 </head>
 <body>
 <a class="skip" href="#index">Skip the 3D gallery</a>
@@ -50,7 +50,14 @@
   </div>
   <div class="stage-bottom mono">
    <div class="hint"><span aria-hidden="true">⇣</span> <span id="hint">SCROLL TO ORBIT</span></div>
-   <div class="progress" aria-hidden="true"><span id="current-number">00</span><i><b></b></i><span>04</span></div>
+   <div class="stage-status">
+    <div class="progress" aria-hidden="true"><span id="current-number">00</span><i><b></b></i><span>04</span></div>
+    <select id="graphics" aria-label="Graphics quality" title="Graphics quality" hidden>
+     <option value="auto" id="graphics-auto">Auto</option>
+     <option value="full">Full</option>
+     <option value="light">Light</option>
+    </select>
+   </div>
    <div class="arrows"><button type="button" id="previous" aria-label="Previous project">↑</button><button type="button" id="next" aria-label="Next project">↓</button></div>
   </div>
  </div>
