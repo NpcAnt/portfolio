@@ -12,7 +12,35 @@ const modes=[
  {dpr:1,dust:5,dots:3,stars:4,rim:2,wall:2,near:false},
  {dpr:.75,dust:7,dots:5,stars:6,rim:3,wall:4,near:false}
 ];
-let tier=0, adaptiveTier=0, missed=0, heavy=0, pixelRatio=0;
+let tier=0, quality=null, pixelRatio=0;
+const qualityNames=["full","light","minimum"];
+// Width and hardware hints only set the starting budget. Actual frame times
+// decide whether that budget is right. Only try the full tier once per visit
+// to avoid repeated canvas reallocations on devices on the borderline.
+function qualityController(initial){
+ let level=initial, triedFull=initial===0, missed=0, heavy=0, smoothPaints=0;
+ function reset(){missed=heavy=smoothPaints=0;}
+ return {
+   settle(){missed=heavy=0;},
+   sample(frameMs,drawMs,cameraMoving){
+     if(frameMs!==null)missed=frameMs>23?missed+1:Math.max(0,missed-.65);
+     if(drawMs!==null)heavy=drawMs>12?heavy+1:Math.max(0,heavy-1);
+     if(level<2&&(missed>=7||heavy>=5)){
+       ++level;reset();return level;
+     }
+     if(level===1&&!triedFull&&cameraMoving){
+       if(frameMs!==null&&frameMs>20.5){smoothPaints=0;}
+       else if(drawMs!==null&&frameMs!==null){
+         smoothPaints=drawMs<=6?smoothPaints+1:Math.max(0,smoothPaints-3);
+       }
+       if(smoothPaints>=42){
+         level=0;triedFull=true;reset();
+       }
+     }
+     return level;
+   }
+ };
+}
 let depthMemo="", progressMemo="", introMemo="";
 const slideMemo=[];
 const near = $("#near-dust"), nearCtx = near.getContext("2d");
@@ -403,24 +431,27 @@ function sizeCanvases(){
 }
 function measure(){
   const width=stage.clientWidth,height=stage.clientHeight;if(!width||!height)return;
-  const initial=!W, prevTier=tier;
+  const initial=!W;
   const resized=W!==width||H!==height;
   W=width;H=height;mobile=W<=600;
-  tier=Math.max(adaptiveTier,weakHardware||mobile||coarse.matches?1:0);
-  stage.dataset.quality=["full","light","minimum"][tier];
+  if(initial){
+    tier=weakHardware||mobile||coarse.matches?1:0;
+    quality=qualityController(tier);
+    stage.dataset.quality=qualityNames[tier];
+  }
   centerX=W*(mobile?.474:.477);centerY=H*(mobile?.475:.455);
   focal=Math.min(W*(mobile?1.08:.59),H*.96);
   anchorY=window.scrollY+gallery.getBoundingClientRect().top;
   travel=Math.max(1,gallery.offsetHeight-stage.offsetHeight);
   if(!reduced.matches)target=clamp((window.scrollY-anchorY)/travel*stops+introPhase,introPhase,n);
   if(initial||reduced.matches)progress=target;
-  if(resized||prevTier!==tier||!pixelRatio)sizeCanvases();
+  if(resized||!pixelRatio)sizeCanvases();
   render();sync();
 }
 function tick(now){
   loop=0;
   if(!onScreen||document.hidden||reduced.matches||dialog.open)return;
-  const raw=last?now-last:16.67,dt=Math.min(50,raw);
+  const frameMs=last?now-last:null,dt=Math.min(50,frameMs??16.67);
   last=now;elapsed+=dt*.001;
   const ease=1-Math.exp(-dt/(tier?80:101));
   progress=lerp(progress,target,ease);
@@ -428,28 +459,27 @@ function tick(now){
   pointerX=lerp(pointerX,aimX,ease);pointerY=lerp(pointerY,aimY,ease);
   if(Math.abs(pointerX-aimX)<.002)pointerX=aimX;
   if(Math.abs(pointerY-aimY)<.002)pointerY=aimY;
-  const moving=progress!==target||pointerX!==aimX||pointerY!==aimY;
-  // React to sustained misses, including compositor work not captured by JS timing.
-  // Never repeatedly switch quality up and down in the same visit.
-  missed=raw>23?missed+1:Math.max(0,missed-.65);
-  if(moving&&tier<2&&(missed>=7||heavy>=5)){
-    adaptiveTier=++tier;missed=heavy=0;
-    stage.dataset.quality=["full","light","minimum"][tier];sizeCanvases();
-    lastPaint=-Infinity;
-  }
+  const cameraMoving=progress!==target;
+  const moving=cameraMoving||pointerX!==aimX||pointerY!==aimY;
   const paint=!moving||now-lastPaint>=(tier===2?28:13);
   const start=paint?performance.now():0;
   render(paint);
-  if(paint){
-    lastPaint=now;
-    heavy=performance.now()-start>12?heavy+1:Math.max(0,heavy-1);
-  }
-  if(moving)loop=requestAnimationFrame(tick);
-  else missed=heavy=0;
+  const drawMs=paint?performance.now()-start:null;
+  if(paint)lastPaint=now;
+  if(moving){
+    const nextTier=quality.sample(frameMs,drawMs,cameraMoving);
+    if(nextTier!==tier){
+      tier=nextTier;stage.dataset.quality=qualityNames[tier];
+      sizeCanvases();render();lastPaint=now;
+      // A canvas resize is a one-off cost, not a sustained missed frame.
+      last=0;
+    }
+    loop=requestAnimationFrame(tick);
+  }else quality.settle();
 }
 function sync(){
  if(!onScreen||document.hidden||reduced.matches||dialog.open){
-   if(loop)cancelAnimationFrame(loop);loop=0;missed=heavy=0;return;
+   if(loop)cancelAnimationFrame(loop);loop=0;quality?.settle();return;
  }
  if(!loop&&(progress!==target||aimX!==pointerX||aimY!==pointerY)){
    last=0;loop=requestAnimationFrame(tick);

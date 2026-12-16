@@ -105,7 +105,11 @@ body:not(.enhanced) .start-orbit{display:none}
 .slide>span{font-size:9px}
 .entry-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:21px;padding:0 0 20px 50px}.entry-notes h4{margin:0 0 8px;font-size:16px}.entry .entry-notes p{font-size:14px;margin:0;color:var(--muted)}
 .case-room{--case-tint:#8de6f6;position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;overflow:auto;border:0;border-radius:0;padding:0;background:transparent;box-shadow:none;color:var(--ink);overscroll-behavior:contain;scrollbar-gutter:stable}
-.case-room::backdrop{background:transparent;backdrop-filter:none}
+/* The orbit stays in place underneath the modal, but never shows through
+   while the case-study atmosphere or artwork is moving. */
+.case-room,.case-room::backdrop{background:#080817}
+.case-room::backdrop{backdrop-filter:none}
+.case-room[open]{animation:none}
 .case-space{position:relative;isolation:isolate;min-height:100%;padding-bottom:clamp(36px,7vw,102px)}
 .case-atmosphere{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 82% 11%,color-mix(in srgb,var(--case-tint),#040515 81%),transparent 68%),radial-gradient(ellipse at 5% 69%,#31245c 0%,#080817 55%);overflow:hidden;pointer-events:none}
 .case-atmosphere::after{position:absolute;content:"";inset:0;background-image:radial-gradient(circle,color-mix(in srgb,var(--case-tint),transparent 55%) .6px,transparent 1.8px),radial-gradient(circle,#eeccffa8 .55px,transparent 1.6px);background-size:35px 37px,61px 59px;background-position:7px 5px,13px 26px;opacity:.67;mask-image:radial-gradient(ellipse at 78% 38%,transparent 18%,black 70%)}
